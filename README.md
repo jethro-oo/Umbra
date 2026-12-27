@@ -156,4 +156,4 @@ Each of the 12 routes should print `3/3 stars`, covering all 36 stars. The tests
 
 **Jethro Hinayon** · CCC181 · IT3N.1 · Lab 3
 
-OpenAI Codex assisted with development and testing. See the [MIT License](LICENSE.txt) and [asset credits](assets/README.md).
+See the [MIT License](LICENSE.txt) and [asset credits](assets/README.md).
