@@ -8,13 +8,20 @@ const starIcons = (n) =>
 const pad = $('#near'),
   overlay = $('#overlay'),
   panel = $('#panel');
-const settings = { best: levels.map(() => -1), times: levels.map(() => 0), sound: true, volume: 84 };
+const settings = {
+  best: levels.map(() => -1),
+  times: levels.map(() => 0),
+  clean: levels.map(() => false),
+  sound: true,
+  volume: 84,
+};
 try {
   const saved = JSON.parse(localStorage.getItem('umbra-moonlit-isles-v1'));
   if (saved && Array.isArray(saved.best)) {
     settings.best = settings.best.map((_, i) =>
       Number.isInteger(saved.best[i]) ? clamp(saved.best[i], -1, 3) : -1
     );
+    settings.clean = settings.clean.map((_, i) => saved.clean?.[i] === true);
     settings.sound = saved.sound !== false;
     if (Number.isFinite(saved.volume)) settings.volume = clamp(saved.volume, 1, 100);
     settings.times = settings.times.map((_, i) =>
@@ -38,6 +45,7 @@ function updateScore() {
   if (!$('#score').children.length) $('#score').innerHTML = starIcons(n);
   Array.from($('#score').children).forEach((e, i) => e.classList.toggle('found', i < n));
 }
+let newBest = false;
 function eventEffect(name, obj) {
   soundFX(name);
   if (name === 'star') {
@@ -49,8 +57,9 @@ function eventEffect(name, obj) {
   if (name === 'fall') renderer.burst(obj.x, 744, 23, '#efffff', 135, obj.z);
   if (name === 'finish') {
     renderer.burst(obj.x, obj.y - 65, 56, '#ffe699', 216, obj.z);
-    if (game.time < settings.times[game.index] || !settings.times[game.index])
-      settings.times[game.index] = game.time;
+    newBest = settings.times[game.index] > 0 && game.time < settings.times[game.index];
+    if (!game.falls) settings.clean[game.index] = true;
+    if (newBest || !settings.times[game.index]) settings.times[game.index] = game.time;
     settings.best[game.index] = Math.max(settings.best[game.index], earned());
     save();
     resetInput();
@@ -332,6 +341,9 @@ function openPanel(type) {
         num(i + 1) +
         ' &nbsp; ' +
         l.name +
+        (settings.clean[i]
+          ? '<span title="Cleared without falling" aria-label="Cleared without falling" class="medal"> ◆</span>'
+          : '') +
         '</span>' +
         (locked
           ? icon('lock')
@@ -366,6 +378,10 @@ function openPanel(type) {
       's &nbsp; · &nbsp; Best ' +
       settings.times[game.index].toFixed(1) +
       's</div>' +
+      '<div class="run-stats">' +
+      (newBest ? 'New best  ·  ' : '') +
+      (game.falls ? game.falls + (game.falls === 1 ? ' fall' : ' falls') : '◆  No falls') +
+      '</div>' +
       (crowned() && !end
         ? '<p>All 15 daylight stars collected. Star crown unlocked!</p>'
         : end

@@ -1106,3 +1106,12 @@ header,
   text-align: right;
   color: var(--gold);
 }
+
+.run-stats,
+.medal {
+  color: var(--gold);
+  font-size: 0.88em;
+}
+.row .medal {
+  font-size: 0.77em;
+}

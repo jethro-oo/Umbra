@@ -202,6 +202,7 @@ class Game {
     this.index = index;
     this.level = levels[index];
     this.time = 0;
+    this.falls = 0;
     this.started = false;
     this.finished = false;
     const [x, y] = this.level.lamp;
@@ -376,6 +377,7 @@ class Game {
       p.floor = hit.id;
     }
     if (p.y > 751 && !p.floor) {
+      this.falls++;
       p.dying = 0.38;
       this.emit('fall', p);
       return;
