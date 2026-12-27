@@ -74,6 +74,12 @@ The golden ribbon is solid. Its edges show where the cat can walk. It lights up 
 
 With Node.js installed, run `node tests/playthrough.cjs` in the project folder. This optional test uses movement, jumps and lantern changes to finish all six levels. It checks all 18 stars, the ring positions and falls from a ledge.
 
+## License
+
+This project's original code is licensed under the MIT License.
+See [LICENSE](LICENSE.txt) for details.
+
+Copyright (c) 2026 Jethro Hinayon
 ## Student information
 
 - **Name** — Jethro Hinayon
