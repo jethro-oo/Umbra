@@ -268,6 +268,8 @@ class Game {
         'ArrowRight',
         'ArrowUp',
         'Space',
+        'ShiftLeft',
+        'ShiftRight',
         'KeyI',
         'KeyJ',
         'KeyK',
@@ -280,14 +282,21 @@ class Game {
   }
   step(dt) {
     if (this.finished) return;
-    if (this.moved || this.keys.size || this.player.buffer > 0) this.started = true;
+    if (
+      !this.started &&
+      (this.moved || this.player.buffer > 0 || Array.from(this.keys).some((k) => !k.startsWith('Shift')))
+    )
+      this.started = true;
     if (this.started) this.time += dt;
     const p = this.player,
       L = this.lamp,
       down = (key) => this.keys.has(key);
     const dx = +down('KeyL') - down('KeyJ'),
       dy = +down('KeyK') - down('KeyI');
-    if (dx || dy) this.aim(L.tx + dx * dt * 745, L.ty + dy * dt * 498);
+    if (dx || dy) {
+      const pace = (down('ShiftLeft') || down('ShiftRight') ? 0.23 : 1) / Math.hypot(dx, dy);
+      this.aim(L.tx + dx * dt * 745 * pace, L.ty + dy * dt * 498 * pace);
+    }
     const rate = 1 - Math.exp(-16 * dt);
     L.vx = ((L.tx - L.x) * rate) / dt;
     L.vy = ((L.ty - L.y) * rate) / dt;

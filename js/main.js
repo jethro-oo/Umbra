@@ -343,7 +343,7 @@ function openPanel(type) {
       '</p>' +
       (matchMedia('(pointer: coarse)').matches
         ? '<p>Use the four arrows to move and the separate button to jump. Drag the lantern. Tap the cube to turn the camera.</p>'
-        : '<div class="keys"><span>Move</span><b>W A S D or arrows</b><span>Jump</span><b>Space</b><span>Lantern</span><b>Drag &nbsp; / &nbsp; I J K L</b><span>View</span><b>Q / E, C to reset</b><span>Undo lamp</span><b>Z</b><span>Retry</span><b>R</b></div>') +
+        : '<div class="keys"><span>Move</span><b>W A S D or arrows</b><span>Jump</span><b>Space</b><span>Lantern</span><b>Drag &nbsp; / &nbsp; I J K L</b><span>Fine control</span><b>Hold Shift</b><span>View</span><b>Q / E, C to reset</b><span>Undo lamp</span><b>Z</b><span>Retry</span><b>R</b></div>') +
       rowButton('close', 'Got it', true);
   } else {
     const end = game.index === levels.length - 1;
