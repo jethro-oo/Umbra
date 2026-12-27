@@ -34,6 +34,7 @@ function skyAndWater(scene, theme, home) {
     mirror: { value: tex.texture },
     spans: { value: Array.from({ length: 3 }, () => new T.Vector4(0, 0, 0, 0)) },
     widths: { value: vec() },
+    splash: { value: vec(0, 0, 2) },
     lamp: { value: vec() },
     portal: { value: vec() },
     moon: { value: new T.Vector2(home ? 0.825 : 0.68, home ? 0.753 : 0.798) },
@@ -77,7 +78,7 @@ function skyAndWater(scene, theme, home) {
  void main(){w=(modelMatrix*vec4(position,1.)).xyz;projected=projectionMatrix*viewMatrix*vec4(w,1.);gl_Position=projected;}`,
     fragmentShader:
       `uniform float clock,home,aspect;uniform vec3 waterColor,skyColor,sunColor,lamp,portal;
- uniform sampler2D mirror;
+ uniform sampler2D mirror; uniform vec3 splash;
  uniform vec4 spans[3];uniform vec3 widths;
  varying vec3 w;varying vec4 projected;
  ` +
@@ -105,6 +106,16 @@ function skyAndWater(scene, theme, home) {
    float a=noise(p+vec2(.16,-.31)*clock)-.5;
    float b=noise(p*2.6+vec2(-.24,.35)*clock)-.5;
    float rip=a+b*.43;
+   float foam=0.;
+   if(splash.z<1.15){
+     float radius=length(w.xz-splash.xy);
+     float front=radius-23.-splash.z*172.;
+     float fade=1.-smoothstep(.14,1.15,splash.z);
+     float wave=sin(front*.24)*exp(-abs(front)*.034)*fade;
+     foam=(1.-smoothstep(1.,6.,abs(front+rip*10.)))*fade
+       +.45*(1.-smoothstep(1.,4.,abs(front+24.+rip*8.)))*fade;
+     rip+=wave*.51;
+   }
    vec2 ref=vec2(uv.x,1.-uv.y)+vec2(.0038*b,.016*rip);
    vec3 reflection=pow(max(texture2D(mirror,ref).rgb,vec3(0.)),vec3(.48));
    vec3 V=normalize(cameraPosition-w),N=normalize(vec3(b*.13,1.,rip*.27));
@@ -124,6 +135,7 @@ function skyAndWater(scene, theme, home) {
    vec3 incoming=lamp-w;
    color+=vec3(1.,.51,.16)*.22*max(0.,dot(N,normalize(incoming)))/(1.+dot(incoming,incoming)/117000.);
    color+=.054*rip;
+   color+=vec3(.56,.91,1.)*foam*.83;
    color=mix(color,skyColor*.92,distanceFog*.83);
    color=mix(color,skyColor,smoothstep(2500.,4180.,-w.z));
    gl_FragColor=vec4(color+(hash(gl_FragCoord.xy)-.5)*.012,1.-smoothstep(3250.,4550.,-w.z));

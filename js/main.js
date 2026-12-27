@@ -60,7 +60,10 @@ function eventEffect(name, obj) {
   }
   if (name === 'jump' || name === 'land') renderer.burst(obj.x, obj.y, 10, '#c1e8ff', 93, obj.z);
   if (name === 'spawn') renderer.burst(obj.x, obj.y - 22, 22, '#a693fd', 125, obj.z);
-  if (name === 'fall') renderer.burst(obj.x, 744, 23, '#efffff', 135, obj.z);
+  if (name === 'fall') {
+    renderer.burst(obj.x, 744, 23, '#efffff', 135, obj.z);
+    renderer.atmos.common.splash.value.set(obj.x, obj.z, 0);
+  }
   if (name === 'finish') {
     renderer.burst(obj.x, obj.y - 65, 56, '#ffe699', 216, obj.z);
     newBest = scores().times[game.index] > 0 && game.time < scores().times[game.index];

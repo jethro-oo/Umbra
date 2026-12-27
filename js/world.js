@@ -425,6 +425,7 @@ class Renderer {
       }
     const uniforms = this.atmos.common;
     uniforms.clock.value = t;
+    uniforms.splash.value.z = Math.min(2, uniforms.splash.value.z + dt);
     uniforms.aspect.value = cam.aspect;
     uniforms.lamp.value.copy(near.position);
     uniforms.portal.value.copy(S.exit.position);
