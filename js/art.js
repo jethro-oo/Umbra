@@ -1,8 +1,35 @@
 'use strict';
-// Only the optional tutorial pointer is drawn in screen space.
+// The jump and tutorial markers are drawn in screen space.
 class Art {
   constructor() {
     this.c = document.getElementById('near').getContext('2d');
+  }
+  drawLanding(g, v, k) {
+    if (g.player.floor || g.player.dying) {
+      this.forecast = null;
+      return;
+    }
+    // Limit recalculation while holding a key. Keep camera projection live.
+    if (!this.forecast || g.time < this.forecast.at || g.time - this.forecast.at > 0.045) {
+      this.forecast = { at: g.time, hit: g.predictLanding() };
+    }
+    const hit = this.forecast.hit;
+    if (!hit) return;
+    const [x, y] = renderer.screen(hit.x, hit.y - 2, hit.z, v);
+    const c = this.c;
+    c.save();
+    c.globalAlpha = Math.min(1, hit.seconds * 7);
+    c.beginPath();
+    c.ellipse(x, y, Math.max(6, 25 * k), Math.max(2.4, 10 * k), 0, 0, TAU);
+    c.fillStyle = '#77ffe744';
+    c.fill();
+    c.lineWidth = Math.max(3, 6 * k);
+    c.strokeStyle = '#0e3557bf';
+    c.stroke();
+    c.lineWidth = Math.max(1.4, 3 * k);
+    c.strokeStyle = '#bafff7';
+    c.stroke();
+    c.restore();
   }
   draw(g, v, t, dt, drag) {
     const c = this.c;
@@ -12,6 +39,7 @@ class Art {
     const r = c.canvas.width / v.w,
       k = v.scale;
     c.setTransform(r, 0, 0, r, 0, 0);
+    this.drawLanding(g, v, k);
     const [x, y] = renderer.screen(g.lamp.x, g.lamp.y, 65, v);
     const tip = coaching();
     if (tip?.target) {

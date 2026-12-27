@@ -297,6 +297,22 @@ class Game {
     this.keys.add(key);
     if (key === 'Space') this.player.buffer = 0.14;
   }
+  // Simulate the current input on an isolated copy. The preview must not award stars or fire effects.
+  predictLanding() {
+    if (this.player.floor || this.player.dying || this.finished) return null;
+    const copy = Object.assign(Object.create(Game.prototype), this, {
+      player: { ...this.player },
+      lamp: { ...this.lamp },
+      stars: [],
+      emit: () => {},
+    });
+    for (let i = 0; i < 144; i++) {
+      copy.step(STEP);
+      if (copy.player.dying || copy.finished) return null;
+      if (copy.player.floor) return { ...copy.player, seconds: (i + 1) * STEP };
+    }
+    return null;
+  }
   step(dt) {
     if (this.finished) return;
     if (
