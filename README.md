@@ -25,19 +25,27 @@ On the first island, drag the lantern left to the dotted circle. Run right and j
 | Jump | Space | Gold jump button |
 | Move the lantern | Drag in the scene or use I, J, K, L | Drag in the scene |
 | Turn the camera | Q or E, then C to reset | Cube button |
+| Aim slowly | Hold Shift with I, J, K or L | Drag slowly |
+| Undo a lantern move | Z | Pause → Undo lantern move |
+| Show or hide the timer | T | Pause → Timer |
 | Get a hint | H | Light bulb |
 | Restart | R | Circular arrow |
 | Pause | Esc or P | Pause button |
-| Sound | M | Speaker |
+| Mute or unmute | M | Speaker |
+| Adjust the volume | Pause → Volume | Pause → Volume |
 | Fullscreen | F | Fullscreen button when available |
 
-The lantern keys are **I** for up, **J** for left, **K** for down and **L** for right. On a phone, turn the screen sideways for a wider view. Tap the level name to replay an unlocked level.
+The lantern keys are **I** for up, **J** for left, **K** for down and **L** for right. On a phone, turn the screen sideways for a wider view. Select the level name to replay an unlocked level. After your first win, you can also open Levels from the title screen.
+
+The game pauses when you switch windows during a run. Press P or choose **Resume** to continue. To reduce background movement and particle effects, turn on reduced motion in your device settings.
 
 ## How to cross
 
 - **Bridge** — A marked stone projects a light bridge away from the lantern. Move the lantern farther to the side to make the bridge longer.
 - **Ramp** — Lower the lantern to tilt the bridge upward. Run up the slope and jump from the high end.
 - **Lift** — Land on the platform of light under a crystal. Drag the lantern left to ride right or down to ride up.
+- **Landing** — A blue circle shows where you will land if you keep holding the same keys. The marker moves when you steer or change the lantern.
+- **Undo** — Restore up to 12 previous lantern positions. Each drag or group of held lantern keys counts as one move. Your time, stars and position stay in play.
 - **Depth** — Stay near the middle of a narrow bridge. In later levels, move toward or away from the camera to line up with the ring.
 
 ## Levels
@@ -51,9 +59,13 @@ The lantern keys are **I** for up, **J** for left, **K** for down and **L** for 
 | 05 · Last Ember | Use a ramp and a lift together. |
 | 06 · Midnight Crossing | Travel left and collect all three stars to open the ring. |
 
-Completing a level unlocks the next one. Stars are optional in the first five levels. Find all 15 there to unlock the cat’s crown. There are 18 stars in total.
+Completing a level unlocks the next one. Stars are optional in the first five levels. Find all 15 there to unlock the cat’s crown. There are 18 stars in Classic mode.
 
-Falling returns the cat to the start and keeps the stars and lamp position for that run. Restarting clears the run. The timer starts with your first move, jump or lantern adjustment. When local storage is available, the browser saves the best time and star count for each completed level and your sound setting.
+Finish Midnight Crossing to unlock **Mirror** in Levels. All six routes face the other way, including the ramps, rings and lifts. Mirror starts at level 1 and has its own 18 stars and times. Choose **Classic** to return to the original routes.
+
+A gold diamond next to a level means you finished it without falling. The results screen also shows the number of falls and marks a new best time.
+
+Falling returns the cat to the start and keeps the stars and lamp position for that run. Restarting clears the run. The timer starts with your first move, jump or lantern adjustment. When local storage is available, the browser saves the best time and star count for each completed level for both modes. It also keeps your gold diamonds, volume and timer settings.
 
 ## How it works
 
@@ -72,7 +84,7 @@ The golden ribbon is solid. Its edges show where the cat can walk. It lights up 
 
 ## Test the game
 
-With Node.js installed, run `node tests/playthrough.cjs` in the project folder. This optional test uses movement, jumps and lantern changes to finish all six levels. It checks all 18 stars, the ring positions and falls from a ledge.
+With Node.js installed, run `node tests/playthrough.cjs` in the project folder. The test plays all six levels in both modes and checks all 36 stars. It also checks landing predictions, lantern undo, slow aiming, falls and restarts.
 
 ## License
 
