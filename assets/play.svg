@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182" height="46" viewBox="0 0 182 46" role="img" aria-labelledby="title">
+  <title id="title">Play Game</title>
+  <rect x=".5" y=".5" width="181" height="45" rx="22.5" fill="#ffda81" stroke="#d49432"/>
+  <g transform="translate(13 10) scale(.63)" fill="#111932">
+    <path fill-rule="evenodd" d="M4 22 Q3 18 1 5 C1 2 2 2 5 3 L15 10 Q21 8 27 10 L38 3 Q42 1 41 6 L39 17 C44 31 35 39 21 39 Q2 39 4 22M14 24a2.8 5.2 0 1 0 5.6 0a2.8 5.2 0 1 0-5.6 0M25 24a2.8 5.2 0 1 0 5.6 0a2.8 5.2 0 1 0-5.6 0"/>
+    <path d="M43 15Q42 20 38 21Q42 22 43 27Q44 22 48 21Q44 20 43 15"/>
+  </g>
+  <text x="94" y="29" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#111932">Play Game</text>
+  <path fill="#111932" d="M151 16a1.2 1.2 0 0 1 1.8-1l10.3 7a1.2 1.2 0 0 1 0 2l-10.3 7a1.2 1.2 0 0 1-1.8-1Z"/>
+</svg>
