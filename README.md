@@ -2,7 +2,7 @@
 
 **Move the lantern. Walk on light.**
 
-[![Play Game](assets/play.svg)](https://jethro-oo.github.io/Umbra-Moonlit-Isles/)
+[![Play Game](assets/play.svg)](https://jethro-oo.github.io/Umbra/)
 
 Umbra is a single-player 3D puzzle platformer built with **JavaScript, Three.js and WebGL** for Lab 3. Move the lantern to build a path across floating islands and guide the shadow cat to the glowing ring.
 
