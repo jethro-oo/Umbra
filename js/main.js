@@ -14,6 +14,7 @@ const settings = {
   clean: levels.map(() => false),
   sound: true,
   volume: 84,
+  timer: false,
 };
 try {
   const saved = JSON.parse(localStorage.getItem('umbra-moonlit-isles-v1'));
@@ -22,6 +23,7 @@ try {
       Number.isInteger(saved.best[i]) ? clamp(saved.best[i], -1, 3) : -1
     );
     settings.clean = settings.clean.map((_, i) => saved.clean?.[i] === true);
+    settings.timer = saved.timer === true;
     settings.sound = saved.sound !== false;
     if (Number.isFinite(saved.volume)) settings.volume = clamp(saved.volume, 1, 100);
     settings.times = settings.times.map((_, i) =>
@@ -227,7 +229,25 @@ function resize() {
 
   render(0);
 }
+function updateTimer() {
+  const score = $('#score');
+  const time = game.time.toFixed(1) + 's';
+  if (settings.timer && !home) {
+    if (score.dataset.time !== time) score.dataset.time = time;
+  } else if (score.hasAttribute('data-time')) delete score.dataset.time;
+}
+function toggleTimer() {
+  settings.timer = !settings.timer;
+  save();
+  updateTimer();
+  const button = panel.querySelector('[data-act=timer]');
+  if (button) {
+    button.setAttribute('aria-pressed', String(settings.timer));
+    button.textContent = settings.timer ? 'Timer on' : 'Timer off';
+  }
+}
 function render(dt) {
+  updateTimer();
   updateLesson();
   const moving = Math.hypot(game.lamp.vx, game.lamp.vy) > 330;
   if (moving && !runActive && !home && !changing) soundFX('turn');
@@ -324,7 +344,13 @@ function openPanel(type) {
       '%</output></label>' +
       rowButton('close', 'Resume', true) +
       (game.history.length ? rowButton('undo', 'Undo lantern move') : '') +
+      '<div class="tools">' +
       rowButton('restart', icon('reset') + 'Restart') +
+      '<button class="action" data-act="timer" aria-pressed="' +
+      settings.timer +
+      '">' +
+      (settings.timer ? 'Timer on' : 'Timer off') +
+      '</button></div>' +
       rowButton('levels', icon('levels') + 'Levels') +
       rowButton('hint', icon('hint') + 'How to play') +
       rowButton('home', 'Title screen');
@@ -361,7 +387,7 @@ function openPanel(type) {
       '</p>' +
       (matchMedia('(pointer: coarse)').matches
         ? '<p>Use the four arrows to move and the separate button to jump. Drag the lantern. Tap the cube to turn the camera.</p>'
-        : '<div class="keys"><span>Move</span><b>W A S D or arrows</b><span>Jump</span><b>Space</b><span>Lantern</span><b>Drag &nbsp; / &nbsp; I J K L</b><span>Fine control</span><b>Hold Shift</b><span>View</span><b>Q / E, C to reset</b><span>Undo lamp</span><b>Z</b><span>Retry</span><b>R</b></div>') +
+        : '<div class="keys"><span>Move</span><b>W A S D or arrows</b><span>Jump</span><b>Space</b><span>Lantern</span><b>Drag &nbsp; / &nbsp; I J K L</b><span>Fine control</span><b>Hold Shift</b><span>View</span><b>Q / E, C to reset</b><span>Undo lamp</span><b>Z</b><span>Timer</span><b>T</b><span>Retry</span><b>R</b></div>') +
       rowButton('close', 'Got it', true);
   } else {
     const end = game.index === levels.length - 1;
@@ -422,6 +448,7 @@ panel.addEventListener('click', (e) => {
   soundFX('click');
   if (action === 'home') goHome();
   else if (action === 'close') dismiss();
+  else if (action === 'timer') toggleTimer();
   else if (action === 'undo') {
     game.undoMove();
     closePanel();
@@ -583,6 +610,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (lampKeys.includes(code)) game.beginMove();
   const actions = {
+    KeyT: toggleTimer,
     KeyZ: () => {
       if (!drag && !lampKeys.some((k) => game.keys.has(k)) && game.undoMove()) soundFX('turn');
     },

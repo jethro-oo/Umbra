@@ -1115,3 +1115,26 @@ header,
 .row .medal {
   font-size: 0.77em;
 }
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tools [aria-pressed='true'] {
+  color: var(--gold) !important;
+}
+#score[data-time]::after {
+  content: attr(data-time);
+  color: var(--gold);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  border-left: 1px solid #ffffff55;
+  padding-left: 0.74em;
+}
+@media (min-width: 571px) and (max-width: 860px) {
+  #score[data-time] {
+    gap: 0.25em;
+    font-size: 11px;
+  }
+}
