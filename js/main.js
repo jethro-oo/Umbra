@@ -245,7 +245,9 @@ function syncHeader() {
   $('#sound').setAttribute('aria-pressed', String(settings.sound));
   updateScore();
 }
+const lampKeys = ['KeyI', 'KeyJ', 'KeyK', 'KeyL'];
 function resetInput() {
+  game.endMove();
   drag = null;
   game.keys.clear();
   fingers.clear();
@@ -306,6 +308,7 @@ function openPanel(type) {
     html +=
       title('Paused') +
       rowButton('close', 'Resume', true) +
+      (game.history.length ? rowButton('undo', 'Undo lantern move') : '') +
       rowButton('restart', icon('reset') + 'Restart') +
       rowButton('levels', icon('levels') + 'Levels') +
       rowButton('hint', icon('hint') + 'How to play') +
@@ -340,7 +343,7 @@ function openPanel(type) {
       '</p>' +
       (matchMedia('(pointer: coarse)').matches
         ? '<p>Use the four arrows to move and the separate button to jump. Drag the lantern. Tap the cube to turn the camera.</p>'
-        : '<div class="keys"><span>Move</span><b>W A S D or arrows</b><span>Jump</span><b>Space</b><span>Lantern</span><b>Drag &nbsp; / &nbsp; I J K L</b><span>View</span><b>Q / E, C to reset</b><span>Retry</span><b>R</b></div>') +
+        : '<div class="keys"><span>Move</span><b>W A S D or arrows</b><span>Jump</span><b>Space</b><span>Lantern</span><b>Drag &nbsp; / &nbsp; I J K L</b><span>View</span><b>Q / E, C to reset</b><span>Undo lamp</span><b>Z</b><span>Retry</span><b>R</b></div>') +
       rowButton('close', 'Got it', true);
   } else {
     const end = game.index === levels.length - 1;
@@ -384,7 +387,10 @@ panel.addEventListener('click', (e) => {
   soundFX('click');
   if (action === 'home') goHome();
   else if (action === 'close') dismiss();
-  else if (action === 'restart') loadLevel(game.index);
+  else if (action === 'undo') {
+    game.undoMove();
+    closePanel();
+  } else if (action === 'restart') loadLevel(game.index);
   else if (action === 'next') loadLevel(game.index + 1);
   else if (/^\d+$/.test(action)) loadLevel(+action);
   else openPanel(action);
@@ -467,6 +473,7 @@ pad.onpointerdown = (e) => {
   if (home || drag || mode || changing || game.finished || e.button !== 0) return;
   const q = locate(e),
     close = nearLamp(q);
+  game.beginMove();
   drag = { id: e.pointerId, x: close ? game.lamp.x - q.x : 0, y: close ? game.lamp.y - q.y : 0 };
   pad.setPointerCapture(e.pointerId);
   pad.style.cursor = 'grabbing';
@@ -482,6 +489,7 @@ pad.onpointerup =
   pad.onlostpointercapture =
     (e) => {
       if (drag?.id === e.pointerId) {
+        game.endMove();
         drag = null;
         pad.style.cursor = 'default';
       }
@@ -538,7 +546,11 @@ window.addEventListener('keydown', (e) => {
   if (['Space', 'Enter'].includes(code) && document.activeElement.tagName === 'BUTTON') return;
   if (['Space', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'].includes(code)) e.preventDefault();
   if (e.repeat) return;
+  if (lampKeys.includes(code)) game.beginMove();
   const actions = {
+    KeyZ: () => {
+      if (!drag && !lampKeys.some((k) => game.keys.has(k)) && game.undoMove()) soundFX('turn');
+    },
     KeyQ: () => angle(-0.26),
     KeyE: () => angle(0.26),
     KeyC: () => (renderer.yawTarget = 0),
@@ -552,7 +564,10 @@ window.addEventListener('keydown', (e) => {
   if (actions[code]) actions[code]();
   else game.press(code);
 });
-window.addEventListener('keyup', (e) => game.keys.delete(e.code));
+window.addEventListener('keyup', (e) => {
+  game.keys.delete(e.code);
+  if (!drag && lampKeys.includes(e.code) && !lampKeys.some((k) => game.keys.has(k))) game.endMove();
+});
 // A short jump can finish while a window is being switched. Pause immediately.
 function pauseOnLeave() {
   resetInput();

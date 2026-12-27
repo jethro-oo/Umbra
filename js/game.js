@@ -207,6 +207,8 @@ class Game {
     const [x, y] = this.level.lamp;
     this.lamp = { x, y, tx: x, ty: y, vx: 0, vy: 0 };
     this.moved = false;
+    this.history = [];
+    this.lampStart = null;
     this.platforms = surfaces(this.level, this.lamp);
     this.stars = this.level.stars.map(([x, y]) => ({ x, y, found: false }));
     this.respawn();
@@ -228,6 +230,24 @@ class Game {
       walk: 0,
       dying: 0,
     };
+  }
+  // Record one destination per gesture, even when a drag sends many positions.
+  beginMove() {
+    if (!this.lampStart) this.lampStart = [this.lamp.tx, this.lamp.ty];
+  }
+  endMove() {
+    const point = this.lampStart;
+    this.lampStart = null;
+    if (!point || Math.hypot(point[0] - this.lamp.tx, point[1] - this.lamp.ty) < 1) return;
+    this.history.push(point);
+    if (this.history.length > 12) this.history.shift();
+  }
+  undoMove() {
+    this.endMove();
+    const point = this.history.pop();
+    if (!point) return false;
+    this.aim(...point);
+    return true;
   }
   aim(x, y) {
     const L = this.lamp;
