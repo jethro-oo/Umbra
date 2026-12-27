@@ -8,7 +8,7 @@ function enableSound() {
     if (!context) {
       context = new AudioContext();
       master = context.createGain();
-      master.gain.value = 0.84;
+      master.gain.value = settings.volume / 100;
       const compressor = context.createDynamicsCompressor();
       master.connect(compressor);
       compressor.connect(context.destination);
@@ -30,7 +30,11 @@ function enableSound() {
 }
 function audioLevel() {
   if (!master) return;
-  master.gain.setTargetAtTime(settings.sound && !document.hidden ? 0.84 : 0, context.currentTime, 0.026);
+  master.gain.setTargetAtTime(
+    settings.sound && !document.hidden ? settings.volume / 100 : 0,
+    context.currentTime,
+    0.026
+  );
 }
 function playSample(name, level, loop = false) {
   if (!clips[name] || !master) return;

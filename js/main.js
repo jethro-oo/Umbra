@@ -8,7 +8,7 @@ const starIcons = (n) =>
 const pad = $('#near'),
   overlay = $('#overlay'),
   panel = $('#panel');
-const settings = { best: levels.map(() => -1), times: levels.map(() => 0), sound: true };
+const settings = { best: levels.map(() => -1), times: levels.map(() => 0), sound: true, volume: 84 };
 try {
   const saved = JSON.parse(localStorage.getItem('umbra-moonlit-isles-v1'));
   if (saved && Array.isArray(saved.best)) {
@@ -16,6 +16,7 @@ try {
       Number.isInteger(saved.best[i]) ? clamp(saved.best[i], -1, 3) : -1
     );
     settings.sound = saved.sound !== false;
+    if (Number.isFinite(saved.volume)) settings.volume = clamp(saved.volume, 1, 100);
     settings.times = settings.times.map((_, i) =>
       Number.isFinite(saved.times?.[i]) && saved.times[i] > 0 ? saved.times[i] : 0
     );
@@ -307,6 +308,11 @@ function openPanel(type) {
   if (type === 'paused') {
     html +=
       title('Paused') +
+      '<label class="volume">Volume <input id="volume" type="range" min="1" max="100" step="1" value="' +
+      settings.volume +
+      '"><output for="volume">' +
+      settings.volume +
+      '%</output></label>' +
       rowButton('close', 'Resume', true) +
       (game.history.length ? rowButton('undo', 'Undo lantern move') : '') +
       rowButton('restart', icon('reset') + 'Restart') +
@@ -374,6 +380,19 @@ function openPanel(type) {
       rowButton('home', 'Title screen');
   }
   panel.innerHTML = html;
+  const volume = panel.querySelector('#volume');
+  if (volume)
+    volume.oninput = () => {
+      settings.volume = volume.valueAsNumber;
+      if (!settings.sound) {
+        settings.sound = true;
+        syncHeader();
+      }
+      panel.querySelector('output').textContent = settings.volume + '%';
+      enableSound();
+      audioLevel();
+      save();
+    };
   const focus = panel.querySelector('.gold, .row:enabled');
   if (focus) focus.focus({ preventScroll: true });
 }
@@ -523,7 +542,7 @@ window.addEventListener('keydown', (e) => {
     if ((code === 'Escape' && mode !== 'win') || (code === 'KeyP' && mode === 'paused' && !e.repeat))
       dismiss();
     if (code === 'Tab') {
-      const buttons = [...panel.querySelectorAll('button:enabled')];
+      const buttons = [...panel.querySelectorAll('button:enabled,input:enabled')];
       const i = buttons.indexOf(document.activeElement);
       buttons[(i + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
       e.preventDefault();

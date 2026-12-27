@@ -1087,3 +1087,22 @@ header,
     max-width: 76vw;
   }
 }
+
+#panel .volume {
+  display: grid;
+  grid-template-columns: auto minmax(5rem, 1fr) 3.3em;
+  align-items: center;
+  font-size: 14px;
+  gap: 10px;
+}
+.volume input {
+  accent-color: var(--gold);
+  width: 100%;
+  min-height: 26px;
+  cursor: pointer;
+}
+.volume output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--gold);
+}
