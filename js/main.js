@@ -8,10 +8,18 @@ const starIcons = (n) =>
 const pad = $('#near'),
   overlay = $('#overlay'),
   panel = $('#panel');
+function readProgress(data) {
+  return {
+    best: levels.map((_, i) => (Number.isInteger(data?.best?.[i]) ? clamp(data.best[i], -1, 3) : -1)),
+    times: levels.map((_, i) =>
+      Number.isFinite(data?.times?.[i]) && data.times[i] > 0 ? data.times[i] : 0
+    ),
+    clean: levels.map((_, i) => data?.clean?.[i] === true),
+  };
+}
 const settings = {
-  best: levels.map(() => -1),
-  times: levels.map(() => 0),
-  clean: levels.map(() => false),
+  ...readProgress(),
+  mirror: readProgress(),
   sound: true,
   volume: 84,
   timer: false,
@@ -19,16 +27,11 @@ const settings = {
 try {
   const saved = JSON.parse(localStorage.getItem('umbra-moonlit-isles-v1'));
   if (saved && Array.isArray(saved.best)) {
-    settings.best = settings.best.map((_, i) =>
-      Number.isInteger(saved.best[i]) ? clamp(saved.best[i], -1, 3) : -1
-    );
-    settings.clean = settings.clean.map((_, i) => saved.clean?.[i] === true);
+    Object.assign(settings, readProgress(saved));
+    settings.mirror = readProgress(saved.mirror);
     settings.timer = saved.timer === true;
     settings.sound = saved.sound !== false;
     if (Number.isFinite(saved.volume)) settings.volume = clamp(saved.volume, 1, 100);
-    settings.times = settings.times.map((_, i) =>
-      Number.isFinite(saved.times?.[i]) && saved.times[i] > 0 ? saved.times[i] : 0
-    );
   }
 } catch {
   /* Progress is kept in memory if storage is disabled. */
@@ -40,7 +43,8 @@ function save() {
 }
 const earned = () => game.stars.filter((s) => s.found).length;
 const crowned = () => settings.best.slice(0, 5).every((n) => n === 3);
-const total = () => settings.best.reduce((a, b) => a + Math.max(0, b), 0);
+const scores = (mirrored = game.mirrored) => (mirrored ? settings.mirror : settings);
+const total = (mirrored = false) => scores(mirrored).best.reduce((a, b) => a + Math.max(0, b), 0);
 function updateScore() {
   const n = earned();
   $('#score').setAttribute('aria-label', n + ' of 3 stars');
@@ -59,10 +63,10 @@ function eventEffect(name, obj) {
   if (name === 'fall') renderer.burst(obj.x, 744, 23, '#efffff', 135, obj.z);
   if (name === 'finish') {
     renderer.burst(obj.x, obj.y - 65, 56, '#ffe699', 216, obj.z);
-    newBest = settings.times[game.index] > 0 && game.time < settings.times[game.index];
-    if (!game.falls) settings.clean[game.index] = true;
-    if (newBest || !settings.times[game.index]) settings.times[game.index] = game.time;
-    settings.best[game.index] = Math.max(settings.best[game.index], earned());
+    newBest = scores().times[game.index] > 0 && game.time < scores().times[game.index];
+    if (!game.falls) scores().clean[game.index] = true;
+    if (newBest || !scores().times[game.index]) scores().times[game.index] = game.time;
+    scores().best[game.index] = Math.max(scores().best[game.index], earned());
     save();
     resetInput();
     winTime = 0.001;
@@ -138,13 +142,14 @@ function updateLesson() {
     game.level.night &&
     !game.finished &&
     earned() < 3 &&
-    (!game.started || game.time < 6 || game.player.x < 220)
+    (!game.started || game.time < 6 || Math.abs(game.level.gate - game.player.x) < 100)
   ) {
     $('#skip').hidden = true;
     $('#skip').style.display = 'none';
     bar.hidden = false;
     $('#count').textContent = earned() + ' / 3';
-    $('#instruction').textContent = 'Go left. Collect all three stars to open the ring.';
+    $('#instruction').textContent =
+      (game.mirrored ? 'Go right. ' : 'Go left. ') + 'Collect all three stars to open the ring.';
     return;
   }
   $('#skip').hidden = !tip?.n;
@@ -270,7 +275,7 @@ function syncHeader() {
   $('#browse').hidden = !home || settings.best[0] < 0;
   $('#play span').textContent =
     settings.best.includes(-1) && settings.best[0] >= 0 ? 'Continue' : 'Play';
-  $('#ordinal').textContent = num(game.index + 1);
+  $('#ordinal').textContent = (game.mirrored ? '↔ ' : '') + num(game.index + 1);
   $('#levelName').textContent = game.level.name;
   $('#sound').innerHTML = icon(settings.sound ? 'on' : 'off');
   $('#sound').setAttribute('aria-pressed', String(settings.sound));
@@ -286,7 +291,7 @@ function resetInput() {
   pad.style.cursor = 'default';
   document.querySelectorAll('.pressed').forEach((n) => n.classList.remove('pressed'));
 }
-function loadLevel(i) {
+function loadLevel(i, mirrored = game.mirrored) {
   if (changing) return;
   changing = true;
   resetInput();
@@ -295,9 +300,9 @@ function loadLevel(i) {
   mode = '';
   setTimeout(() => {
     home = false;
-    if (i > 2) teaching = false;
+    if (mirrored || i > 2) teaching = false;
     $('#game').classList.remove('at-home');
-    game.load(i);
+    game.load(i, mirrored);
     remaining = 0;
     pad.focus({ preventScroll: true });
     winTime = 0;
@@ -325,7 +330,8 @@ const rowButton = (action, label, primary = false) =>
   '">' +
   label +
   '</button>';
-function openPanel(type) {
+let browsingMirror = false;
+function openPanel(type, mirrored = home ? false : game.mirrored) {
   if (changing || (!home && game.finished && type !== 'win' && type !== 'levels')) return;
   mode = type;
   resetInput();
@@ -356,16 +362,25 @@ function openPanel(type) {
       rowButton('hint', icon('hint') + 'How to play') +
       rowButton('home', 'Title screen');
   } else if (type === 'levels') {
+    browsingMirror = mirrored && settings.best.every((n) => n >= 0);
+    const page = scores(browsingMirror);
     html +=
       title('Levels') +
+      (settings.best.every((n) => n >= 0)
+        ? '<div class="tools"><button class="action" data-act="classic" aria-pressed="' +
+          !browsingMirror +
+          '">Classic</button><button class="action" data-act="mirror" aria-pressed="' +
+          browsingMirror +
+          '">Mirror</button></div>'
+        : '') +
       '<div class="summary">' +
       icon('star') +
-      total() +
+      total(browsingMirror) +
       ' / ' +
       levels.length * 3 +
       '</div>';
     levels.forEach((l, i) => {
-      const locked = i > 0 && settings.best[i - 1] < 0;
+      const locked = i > 0 && page.best[i - 1] < 0;
       html +=
         '<button class="row" data-act="' +
         i +
@@ -375,15 +390,15 @@ function openPanel(type) {
         num(i + 1) +
         ' &nbsp; ' +
         l.name +
-        (settings.clean[i]
+        (page.clean[i]
           ? '<span title="Cleared without falling" aria-label="Cleared without falling" class="medal"> ◆</span>'
           : '') +
         '</span>' +
         (locked
           ? icon('lock')
           : '<span class="stars">' +
-            (settings.times[i] ? '<small>' + settings.times[i].toFixed(1) + 's</small>' : '') +
-            starIcons(settings.best[i]) +
+            (page.times[i] ? '<small>' + page.times[i].toFixed(1) + 's</small>' : '') +
+            starIcons(page.best[i]) +
             '</span>') +
         '</button>';
     });
@@ -401,6 +416,7 @@ function openPanel(type) {
     const end = game.index === levels.length - 1;
     html +=
       '<span class="eyebrow">' +
+      (game.mirrored ? 'Mirror · ' : '') +
       game.level.name +
       '</span>' +
       title(end ? 'Journey complete' : 'Level clear') +
@@ -410,16 +426,22 @@ function openPanel(type) {
       '<div class="summary">Time ' +
       game.time.toFixed(1) +
       's &nbsp; · &nbsp; Best ' +
-      settings.times[game.index].toFixed(1) +
+      scores().times[game.index].toFixed(1) +
       's</div>' +
       '<div class="run-stats">' +
       (newBest ? 'New best  ·  ' : '') +
       (game.falls ? game.falls + (game.falls === 1 ? ' fall' : ' falls') : '◆  No falls') +
       '</div>' +
-      (crowned() && !end
+      (crowned() && !game.mirrored && !end
         ? '<p>All 15 daylight stars collected. Star crown unlocked!</p>'
         : end
-          ? '<p>' + total() + ' of ' + levels.length * 3 + ' stars collected</p>'
+          ? '<p>' +
+            total(game.mirrored) +
+            ' of ' +
+            levels.length * 3 +
+            ' stars collected' +
+            (!game.mirrored ? ' · Mirror unlocked' : '') +
+            '</p>'
           : '') +
       rowButton(
         end ? 'levels' : 'next',
@@ -467,7 +489,8 @@ panel.addEventListener('click', (e) => {
     closePanel();
   } else if (action === 'restart') loadLevel(game.index);
   else if (action === 'next') loadLevel(game.index + 1);
-  else if (/^\d+$/.test(action)) loadLevel(+action);
+  else if (action === 'classic' || action === 'mirror') openPanel('levels', action === 'mirror');
+  else if (/^\d+$/.test(action)) loadLevel(+action, browsingMirror);
   else openPanel(action);
 });
 overlay.onclick = (e) => {
@@ -500,13 +523,14 @@ $('#play').onclick = () => {
     Math.max(
       0,
       settings.best.findIndex((v) => v < 0)
-    )
+    ),
+    false
   );
 };
 $('#learn').onclick = () => {
   soundFX('click');
   teaching = true;
-  loadLevel(0);
+  loadLevel(0, false);
 };
 $('#sound').onclick = toggleSound;
 $('#full').onclick = fullscreen;

@@ -43,15 +43,20 @@ const routes = [
   [1362, 'jump', 1184, 'brake', [1425, 456], 142, 'depth'],
 ];
 assert.equal(routes.length, levels.length);
-function checkLevel(actions, index) {
+function checkLevel(actions, index, mirrored = false) {
   const game = new Game(index);
+  if (mirrored) game.load(index, true);
   function advance(seconds, stop = () => false) {
     for (let i = 0; i < seconds / STEP; i++) {
       if (game.finished || stop()) break;
       game.step(STEP);
     }
   }
-  for (const action of actions) {
+  for (let action of actions) {
+    if (mirrored) {
+      if (typeof action === 'number') action = 1600 - action;
+      else if (Array.isArray(action)) action = [1600 - action[0], action[1]];
+    }
     if (Array.isArray(action)) {
       game.aim(...action);
       advance(0.55);
@@ -69,16 +74,16 @@ function checkLevel(actions, index) {
       game.keys.clear();
       advance(0.25);
     } else {
-      const left = Boolean(game.level.night);
+      const left = game.level.start > game.level.gate;
       game.press(left ? 'KeyA' : 'KeyD');
       advance(4, () => (left ? game.player.x <= action : game.player.x >= action));
     }
   }
   assert.equal(game.finished, true, game.level.name + ' ring missed');
   assert.equal(game.stars.filter((s) => s.found).length, 3, game.level.name + ' star missed');
-  console.log('Passed', game.level.name, '3/3 stars');
+  console.log(mirrored ? 'Passed mirror' : 'Passed', game.level.name, '3/3 stars');
 }
-routes.forEach(checkLevel);
+for (const mirrored of [false, true]) routes.forEach((seq, i) => checkLevel(seq, i, mirrored));
 const demo = new Game(0);
 demo.aim(413, 297);
 for (let i = 0; i < 96; i++) demo.step(STEP);

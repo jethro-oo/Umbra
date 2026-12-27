@@ -126,6 +126,21 @@ const levels = [
 levels.forEach((level, i) => {
   level.exitZ = [0, 0, 0, -134, 134, -134][i];
 });
+// Reflect all world X coordinates while keeping the scene and controls right-side up.
+function mirrorLevel(level) {
+  const flip = (x) => 1600 - x,
+    lift = level.lift;
+  return {
+    ...level,
+    start: flip(level.start),
+    gate: flip(level.gate),
+    lamp: [flip(level.lamp[0]), level.lamp[1]],
+    land: level.land.map(([a, b, ...rest]) => [flip(b), flip(a), ...rest]),
+    stars: level.stars.map(([x, y]) => [flip(x), y]),
+    lift: lift && { ...lift, x: flip(lift.x), min: flip(lift.max), max: flip(lift.min) },
+    hint: level.hint.replace(/\b(left|right)\b/g, (dir) => (dir === 'left' ? 'right' : 'left')),
+  };
+}
 function groundHeight(s, x) {
   return mix(s.y, s.end, clamp((x - s.a) / (s.b - s.a || 1), 0, 1));
 }
@@ -198,9 +213,10 @@ class Game {
     this.keys = new Set();
     this.load(index);
   }
-  load(index) {
+  load(index, mirrored = false) {
     this.index = index;
-    this.level = levels[index];
+    this.mirrored = mirrored;
+    this.level = mirrored ? mirrorLevel(levels[index]) : levels[index];
     this.time = 0;
     this.falls = 0;
     this.started = false;
@@ -223,7 +239,7 @@ class Game {
       vz: 0,
       vx: 0,
       vy: 0,
-      face: this.level.night ? -1 : 1,
+      face: this.level.start > this.level.gate ? -1 : 1,
       floor: 'land0',
       coyote: 0.09,
       buffer: 0,

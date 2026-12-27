@@ -31,7 +31,7 @@ class Art {
       c.arc(a, b, (52 + 4 * Math.sin(t * 3)) * k, 0, TAU);
       c.stroke();
       c.restore();
-    } else if (g.index === 0 && !g.moved && !drag) {
+    } else if (g.index === 0 && !g.mirrored && !g.moved && !drag) {
       c.save();
       c.translate(x - k * 60 + Math.sin(t * 2.3) * 3, y - 8 * k);
       c.beginPath();
