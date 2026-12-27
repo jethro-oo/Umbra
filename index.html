@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060d25" />
+    <title>Umbra · Moonlit Isles</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 40'%3E%3Cpath fill='%23090921' d='M3 26Q3 16 1 3Q7 4 14 9Q21 7 28 9Q38 3 41 3L39 26Q36 37 21 37Q6 37 3 26'/%3E%3Cg fill='%23fffccb'%3E%3Cellipse cx='16' cy='21' rx='3' ry='6'/%3E%3Cellipse cx='28' cy='21' rx='3' ry='6'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="cat" viewBox="0 0 48 42">
+          <path
+            fill="currentColor"
+            fill-rule="evenodd"
+            stroke="none"
+            d="M4 22 Q3 18 1 5 C1 2 2 2 5 3 L15 10 Q21 8 27 10 L38 3 Q42 1 41 6 L39 17 C44 31 35 39 21 39 Q2 39 4 22M14 24a2.8 5.2 0 1 0 5.6 0a2.8 5.2 0 1 0-5.6 0M25 24a2.8 5.2 0 1 0 5.6 0a2.8 5.2 0 1 0-5.6 0"
+          />
+          <path
+            d="M43 15Q42 20 38 21Q42 22 43 27Q44 22 48 21Q44 20 43 15"
+            fill="#ffda81"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="star" viewBox="0 0 32 32">
+          <path
+            d="M16 1C18.8 11.8 20.2 13.2 30.5 16C20.2 18.8 18.8 20.2 16 31C13.2 20.2 11.8 18.8 1.5 16C11.8 13.2 13.2 11.8 16 1Z"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="levels" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="2" />
+          <rect x="14" y="3" width="7" height="7" rx="2" />
+          <rect x="3" y="14" width="7" height="7" rx="2" />
+          <rect x="14" y="14" width="7" height="7" rx="2" />
+        </symbol>
+        <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="on" viewBox="0 0 24 24">
+          <path d="M11 4 5.9 9H3v6h2.9l5.1 5z" fill="currentColor" />
+          <path d="M15.2 8q4 4 0 8M18 4.8q7.2 7.2 0 14.4" />
+        </symbol>
+        <symbol id="off" viewBox="0 0 24 24">
+          <path d="M11 4 5.9 9H3v6h2.9l5.1 5z" fill="currentColor" />
+          <path d="m16 9 6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="reset" viewBox="0 0 24 24">
+          <path d="M3.7 10a8.5 8.5 0 1 1 1.4 7M3.5 4.4V10h5.6" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.4" d="M8 5v14M16 5v14" /></symbol>
+        <symbol id="expand" viewBox="0 0 24 24">
+          <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+        </symbol>
+        <symbol id="shrink" viewBox="0 0 24 24">
+          <path d="M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4" />
+        </symbol>
+        <symbol id="mouse" viewBox="0 0 24 26">
+          <rect x="5" y="2" width="14" height="22" rx="7" />
+          <path d="M12 6v4" />
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+        <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></symbol>
+        <symbol id="lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+        </symbol>
+        <symbol id="hint" viewBox="0 0 24 24">
+          <path d="M9 17q0-2-2-4a6.8 6.8 0 1 1 10 0q-2 2-2 4ZM10 21h4" />
+        </symbol>
+      </defs>
+    </svg>
+    <main class="at-home" id="game" aria-label="Umbra, a 3D light bridge puzzle game">
+      <canvas id="world" aria-label="Move the lantern to build a bridge of light. Reach the ring."></canvas>
+      <canvas id="near" tabindex="-1" aria-label="Play area"></canvas>
+      <div class="shade"></div>
+      <section id="welcome" aria-label="Start game">
+        <div id="mast">
+          <div class="crest" aria-hidden="true">
+            <svg><use href="#cat" /></svg>
+          </div>
+          <h1>UMBRA</h1>
+          <div class="subtitle"><i></i>Moonlit Isles<i></i></div>
+        </div>
+        <button id="play">
+          <svg viewBox="0 0 24 24">
+            <path fill="currentColor" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z" /></svg
+          ><span>Play</span>
+        </button>
+        <button id="learn">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 4Q7 3 12 6Q17 3 21 4V19Q17 18 12 21Q7 18 3 19ZM12 6V21" /></svg
+          >Tutorial
+        </button>
+      </section>
+      <div id="lesson" hidden>
+        <span id="count"></span><span id="instruction" aria-live="polite"></span
+        ><button id="skip">Skip</button>
+      </div>
+      <header>
+        <div class="identity">
+          <div class="brand">
+            <svg><use href="#cat" /></svg><span>UMBRA</span>
+          </div>
+          <button id="chapters" title="Levels" aria-label="Choose level">
+            <span id="ordinal">01</span><span id="levelName">First Light</span
+            ><svg><use href="#down" /></svg>
+          </button>
+        </div>
+        <div id="score" role="img" aria-label="0 of 3 stars"></div>
+        <nav aria-label="Game controls">
+          <button class="round" id="sound" aria-label="Toggle sound" title="Sound (M)">
+            <svg><use href="#on" /></svg>
+          </button>
+          <button class="round" id="angle" aria-label="Change camera angle" title="Camera angle (Q / E)">
+            <svg viewBox="0 0 24 24"><path d="m3 7 8-4 9 4-9 4ZM3 7v10l8 4 9-4V7M11 11v10" /></svg>
+          </button>
+          <button class="round" id="restart" aria-label="Restart level" title="Restart (R)">
+            <svg><use href="#reset" /></svg>
+          </button>
+          <button class="round" id="hold" aria-label="Pause" title="Pause (Esc)">
+            <svg><use href="#pause" /></svg>
+          </button>
+          <button class="round" id="full" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+            <svg><use href="#expand" /></svg>
+          </button>
+        </nav>
+      </header>
+      <footer>
+        <div class="guide">
+          <span><kbd>WASD</kbd> Move</span><span><kbd>Q</kbd><kbd>E</kbd> View</span>
+          <span><kbd>Space</kbd>Jump</span>
+          <span
+            ><svg><use href="#mouse" /></svg>Drag lantern</span
+          >
+        </div>
+        <button id="tip" class="round" title="Hint and controls (H)" aria-label="Hint and controls">
+          <svg><use href="#hint" /></svg>
+        </button>
+      </footer>
+      <div class="touch">
+        <button class="round" data-key="KeyA" aria-label="Left">
+          <svg style="transform: rotate(180deg)"><use href="#next" /></svg>
+        </button>
+        <button class="round" data-key="KeyD" aria-label="Right">
+          <svg><use href="#next" /></svg>
+        </button>
+        <button class="round" data-key="KeyW" aria-label="Move away">
+          <svg style="transform: rotate(-90deg)"><use href="#next" /></svg>
+        </button>
+        <button class="round" data-key="KeyS" aria-label="Move closer">
+          <svg style="transform: rotate(90deg)"><use href="#next" /></svg>
+        </button>
+        <button class="round" data-key="Space" aria-label="Jump">
+          <svg style="transform: rotate(-90deg)"><use href="#next" /></svg>
+        </button>
+      </div>
+      <div id="curtain"></div>
+      <div id="overlay" hidden>
+        <section role="dialog" aria-modal="true" aria-labelledby="heading" id="panel"></section>
+      </div>
+      <noscript>Enable JavaScript to play Umbra.</noscript>
+    </main>
+    <script src="assets/three.min.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/isles.js"></script>
+    <script src="js/atmosphere.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/art.js"></script>
+    <script src="assets/sounds.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
