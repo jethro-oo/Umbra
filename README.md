@@ -4,9 +4,9 @@
 
 [![Play Game](assets/play.svg)](https://jethro-oo.github.io/Umbra-Moonlit-Isles/)
 
-Umbra is a single-player 3D puzzle platformer built with **JavaScript, Three.js and WebGL**. Move the lantern to build a path across floating islands and guide the shadow cat to the glowing ring.
+Umbra is a single-player 3D puzzle platformer built with **JavaScript, Three.js and WebGL** for Lab 3. Move the lantern to build a path across floating islands and guide the shadow cat to the glowing ring.
 
-[How to play](#getting-started) · [Controls](#controls) · [Levels](#level-design) · [Implementation](#implementation) · [Testing](#testing)
+[How to play](#getting-started) · [Controls](#controls) · [Levels](#level-design) · [Game structure](#game-structure) · [Implementation](#implementation) · [Testing](#testing)
 
 ![Umbra title screen with the shadow cat, lantern and floating islands](screenshots/moonlit-isles.png)
 
@@ -49,23 +49,55 @@ Finish all six Classic levels to unlock **Mirror mode**. Collect all 15 stars in
 
 *First Light in Classic mode (left) and Mirror mode (right).*
 
+## Game structure
+
+The game rules run separately from the graphics. This lets the browser and the automated tests use the same movement and collision code.
+
+| Part | Project files | Purpose |
+| --- | --- | --- |
+| Interface | [`index.html`](index.html), [`style.css`](style.css) | Set up the game screen, menus and touch controls. |
+| Game loop | [`js/main.js`](js/main.js) | Read input, update the game and save progress. |
+| Game rules | [`js/game.js`](js/game.js) | Define levels, calculate platforms and check collisions, stars and exits. |
+| 3D objects | [`js/isles.js`](js/isles.js), [`js/models.js`](js/models.js) | Build the islands, cat, lantern and ring. |
+| Rendering | [`js/world.js`](js/world.js), [`js/atmosphere.js`](js/atmosphere.js) | Draw the 3D scene, lighting, sky and water. |
+| Player feedback | [`js/art.js`](js/art.js), [`js/audio.js`](js/audio.js) | Show tutorial guides and landing markers, and play sound effects. |
+| Resources | [`assets/`](assets/), [`screenshots/`](screenshots/) | Store Three.js, the font, sounds and README images. |
+| Tests | [`tests/playthrough.cjs`](tests/playthrough.cjs) | Play through each level in both modes without loading the graphics. |
+
 ## Implementation
 
 **Graphics and collision checks use the same platform data.** When you tilt a bridge, Three.js draws the new slope with WebGL. The movement code uses that slope to position the cat’s feet.
 
 ### Level data and the game loop
 
-[game.js](js/game.js) defines each level’s islands, lantern, stars and exit. In First Light, `[672, 838, 567, 'cast']` describes the middle stone. The numbers give its left edge, right edge and distance from the top. `'cast'` marks a bridge source. `mirrorLevel()` reverses horizontal positions and hint directions while keeping the controls unchanged.
+In **First Light**, `[672, 838, 567, 'cast']` describes the middle stone. The numbers mark the left edge, right edge and distance from the top. `'cast'` marks a bridge source. `mirrorLevel()` reverses horizontal positions and hint directions while keeping the controls unchanged.
 
-[main.js](js/main.js) reads input and schedules each frame with `requestAnimationFrame()`. To keep jumps consistent, `game.step()` advances movement by **1/120 of a second** at a time. At 60 frames per second, that usually means two updates per frame.
+In [main.js](js/main.js), `requestAnimationFrame()` schedules each frame. Before drawing it, the loop updates movement in small steps.
+
+```js
+remaining += dt;
+while (remaining >= STEP) {
+  game.step(STEP);
+  remaining -= STEP;
+}
+```
+
+`dt` is the time since the last frame. Each `STEP` advances the game by **1/120 of a second**. At 60 frames per second, the loop usually runs twice per frame. This keeps jump timing consistent across displays.
 
 ### From a lantern drag to a bridge
 
-In **First Light**, the bridge starts about 204 game units short of the last island. One drag closes the gap.
+When you drag the lantern, `aimFromScreen()` converts your pointer position into a target in the 3D scene. In **First Light**, dragging left closes a gap of about 204 game units.
 
-1. **Find the target.** In [world.js](js/world.js), `aimFromScreen()` traces a line from the camera through your pointer. Where the line meets the plane of the lantern, the game sets a new target.
-2. **Calculate the path.** `surfaces()` compares the lantern’s position with the stone’s center. Moving the lantern left extends the bridge to the right. Lowering it raises the far end into a ramp.
-3. **Draw the bridge.** On a gentle slope, the tip snaps to the next ledge when close enough. `fitBridge()` rotates and stretches the glowing strip to match.
+The bridge extends away from the lantern. In [game.js](js/game.js), `surfaces()` calculates how high the far end should be.
+
+```js
+const slope = clamp((250 - L.y) * 0.00255, -0.51, 0.36);
+let tip = Math.min(728, stone.y + slope * length);
+```
+
+**Why does dragging down raise the bridge?** The lantern’s vertical position, `L.y`, increases downward. At `250`, the bridge is level. Dragging lower makes the slope negative, so the far end rises. `clamp()` limits the tilt.
+
+If the slope is gentle and the tip nearly reaches a ledge, the tip snaps into place. `fitBridge()` rotates and stretches the visible bridge to match.
 
 <details>
 <summary>See how the test checks the bridge in First Light</summary>
@@ -89,7 +121,7 @@ The last island begins at **1210** and its surface is **522** units from the top
 
 | Situation | How the game handles it |
 | --- | --- |
-| Jumping | Gravity pulls the cat down after takeoff. The game remembers a jump request for 0.14 seconds before landing and allows a jump for about 0.09 seconds after leaving a ledge. |
+| Jumping | Gravity pulls the cat down after takeoff. You can press jump up to 0.14 seconds before landing or about 0.09 seconds after leaving an edge. |
 | Landing on a ramp | `over()` checks the platform’s length and width. `groundHeight()` finds the slope’s height under the cat. Its feet must cross that height from above. |
 | Riding a lift | Dragging down and left moves the lift up and right. The cat follows the lift’s sideways movement and surface height. |
 | Shortening a bridge | The cat falls if the bridge retracts past its feet. Undo restores one of the last 12 lantern positions without rewinding the cat’s movement. |
@@ -98,9 +130,9 @@ The last island begins at **1210** and its surface is **522** units from the top
 
 ### WebGL graphics and animation
 
-[isles.js](js/isles.js) builds the stone platforms, trees and crystals. It combines fixed shapes by material type to reduce the number of draw calls. [models.js](js/models.js) animates the cat’s feet with each stride and briefly squashes its body on landing.
+The game groups fixed objects by material so WebGL can draw them together. The cat’s parts move independently. Its feet follow each stride, and its body briefly squashes on landing.
 
-A spotlight follows the lantern. A second camera captures the islands’ reflection, and small graphics programs called *shaders* in [atmosphere.js](js/atmosphere.js) add water ripples. The bridge shader adds a glow under the cat’s feet. On slower devices, the game can lower the 3D resolution while keeping the separate 2D guides sharp.
+A spotlight follows the lantern. A second camera captures the islands’ reflection. Small graphics programs called *shaders* add water ripples and a glow under the cat’s feet. On slower devices, the game can lower the 3D resolution while keeping the 2D guides sharp.
 
 ### Sound, scoring and saved progress
 
@@ -112,7 +144,7 @@ Falling preserves stars and the lantern position. Restarting clears the attempt.
 
 Drag the lantern to the tutorial circle. The bridge should reach the last island. Release the lantern and press **Z**. The bridge should shorten again.
 
-With Node.js installed, run this command from the project folder.
+To run the automated tests, open a terminal in the project folder with Node.js installed.
 
 ```bash
 node tests/playthrough.cjs
@@ -124,4 +156,4 @@ Each of the 12 routes should print `3/3 stars`, covering all 36 stars. The tests
 
 **Jethro Hinayon** · CCC181 · IT3N.1 · Lab 3
 
-See the [MIT License](LICENSE.txt) and [asset credits](assets/README.md).
+OpenAI Codex assisted with development and testing. See the [MIT License](LICENSE.txt) and [asset credits](assets/README.md).
