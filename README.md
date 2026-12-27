@@ -2,15 +2,17 @@
 
 **Move the lantern. Walk on light.**
 
+[![Play Game](assets/play.svg)](https://jethro-oo.github.io/Umbra-Moonlit-Isles/)
+
 Umbra is a single-player 3D puzzle game made with WebGL for Lab 3. Guide a small shadow cat across six islands. Use your lantern to build bridges of light over the water, collect stars and step into the glowing ring.
 
 ![Umbra title screen with the shadow cat, a lantern and two menu buttons](screenshots/moonlit-isles.png)
 
 ## Play
 
-1. Extract the ZIP. Keep all files and folders together.
-2. Open `index.html` in a browser with WebGL enabled. The game runs offline without a server or extra downloads.
-3. Choose **Tutorial** for a guided run through the first three levels. Choose **Play** or **Continue** to play on your own.
+[Open Umbra in your browser](https://jethro-oo.github.io/Umbra-Moonlit-Isles/) and choose **Tutorial** for a guided run through the first three levels. Choose **Play** or **Continue** to play on your own. The game needs WebGL. On a phone, turn the screen sideways.
+
+**Offline play** — Select **Code → Download ZIP** on GitHub. Extract the ZIP and open `index.html`. Keep the folders together. No server is needed.
 
 On the first island, drag the lantern left to the dotted circle. Run right and jump near the edge. Land on the stone with a purple diamond, then walk across the light bridge to reach the ring.
 
@@ -35,7 +37,7 @@ On the first island, drag the lantern left to the dotted circle. Run right and j
 | Adjust the volume | Pause → Volume | Pause → Volume |
 | Fullscreen | F | Fullscreen button when available |
 
-The lantern keys are **I** for up, **J** for left, **K** for down and **L** for right. On a phone, turn the screen sideways for a wider view. Select the level name to replay an unlocked level. After your first win, you can also open Levels from the title screen.
+The lantern keys are **I** for up, **J** for left, **K** for down and **L** for right. Select the level name to replay an unlocked level. After your first win, you can also open Levels from the title screen.
 
 The game pauses when you switch windows during a run. Press P or choose **Resume** to continue. To reduce background movement and particle effects, turn on reduced motion in your device settings.
 
@@ -63,6 +65,8 @@ Completing a level unlocks the next one. Stars are optional in the first five le
 
 Finish Midnight Crossing to unlock **Mirror** in Levels. All six routes face the other way, including the ramps, rings and lifts. Mirror starts at level 1 and has its own 18 stars and times. Choose **Classic** to return to the original routes.
 
+![In Mirror mode the cat jumps left toward the blue landing marker, with the light bridge leading to the ring](screenshots/mirror-leap.png)
+
 A gold diamond next to a level means you finished it without falling. The results screen also shows the number of falls and marks a new best time.
 
 Falling returns the cat to the start and keeps the stars and lamp position for that run. Restarting clears the run. The timer starts with your first move, jump or lantern adjustment. When local storage is available, the browser saves the best time and star count for each completed level for both modes. It also keeps your gold diamonds, volume and timer settings.
@@ -88,10 +92,13 @@ With Node.js installed, run `node tests/playthrough.cjs` in the project folder. 
 
 ## License
 
+See [game assets and credits](assets/README.md) for the Three.js and Nunito licenses and the sources of the sound effects.
+
 This project's original code is licensed under the MIT License.
 See [LICENSE](LICENSE.txt) for details.
 
 Copyright (c) 2026 Jethro Hinayon
+
 ## Student information
 
 - **Name** — Jethro Hinayon
