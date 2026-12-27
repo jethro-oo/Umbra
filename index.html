@@ -77,7 +77,10 @@
       </defs>
     </svg>
     <main class="at-home" id="game" aria-label="Umbra, a 3D light bridge puzzle game">
-      <canvas id="world" aria-label="Move the lantern to build a bridge of light. Reach the ring."></canvas>
+      <canvas
+        id="world"
+        aria-label="Move the lantern to build a bridge of light. Reach the ring."
+      ></canvas>
       <canvas id="near" tabindex="-1" aria-label="Play area"></canvas>
       <div class="shade"></div>
       <section id="welcome" aria-label="Start game">
@@ -115,6 +118,9 @@
         </div>
         <div id="score" role="img" aria-label="0 of 3 stars"></div>
         <nav aria-label="Game controls">
+          <button class="round" id="browse" aria-label="Replay levels" title="Replay levels" hidden>
+            <svg><use href="#levels" /></svg>
+          </button>
           <button class="round" id="sound" aria-label="Toggle sound" title="Sound (M)">
             <svg><use href="#on" /></svg>
           </button>

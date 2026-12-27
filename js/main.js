@@ -267,6 +267,7 @@ function render(dt) {
   art.draw(game, view, clock, dt, !!drag, Math.min(1, winTime * 1.65));
 }
 function syncHeader() {
+  $('#browse').hidden = !home || settings.best[0] < 0;
   $('#play span').textContent =
     settings.best.includes(-1) && settings.best[0] >= 0 ? 'Continue' : 'Play';
   $('#ordinal').textContent = num(game.index + 1);
@@ -325,7 +326,7 @@ const rowButton = (action, label, primary = false) =>
   label +
   '</button>';
 function openPanel(type) {
-  if (changing || (game.finished && type !== 'win' && type !== 'levels')) return;
+  if (changing || (!home && game.finished && type !== 'win' && type !== 'levels')) return;
   mode = type;
   resetInput();
   overlay.hidden = false;
@@ -355,7 +356,14 @@ function openPanel(type) {
       rowButton('hint', icon('hint') + 'How to play') +
       rowButton('home', 'Title screen');
   } else if (type === 'levels') {
-    html += title('Levels');
+    html +=
+      title('Levels') +
+      '<div class="summary">' +
+      icon('star') +
+      total() +
+      ' / ' +
+      levels.length * 3 +
+      '</div>';
     levels.forEach((l, i) => {
       const locked = i > 0 && settings.best[i - 1] < 0;
       html +=
@@ -439,6 +447,11 @@ function openPanel(type) {
   if (focus) focus.focus({ preventScroll: true });
 }
 function dismiss() {
+  if (home) {
+    closePanel();
+    $('#browse').focus();
+    return;
+  }
   if (game.finished) openPanel('win');
   else closePanel();
 }
@@ -505,6 +518,7 @@ $('#angle').onclick = () => {
   soundFX('click');
 };
 $('#restart').onclick = () => loadLevel(game.index);
+$('#browse').onclick = () => openPanel('levels');
 $('#chapters').onclick = () => openPanel('levels');
 $('#hold').onclick = () => openPanel('paused');
 $('#tip').onclick = () => openPanel('hint');
@@ -582,6 +596,13 @@ window.addEventListener('keydown', (e) => {
   const code = e.code;
   if (!e.repeat) enableSound();
   if (mode) {
+    if (mode === 'levels' && ['ArrowDown', 'ArrowUp'].includes(code)) {
+      e.preventDefault();
+      const rows = Array.from(panel.querySelectorAll('.row:enabled'));
+      const pos = rows.indexOf(document.activeElement);
+      if (rows.length) rows[(pos + (code === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length].focus();
+      return;
+    }
     if ((code === 'Escape' && mode !== 'win') || (code === 'KeyP' && mode === 'paused' && !e.repeat))
       dismiss();
     if (code === 'Tab') {

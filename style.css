@@ -1138,3 +1138,7 @@ header,
     font-size: 11px;
   }
 }
+
+#browse[hidden] {
+  display: none;
+}
