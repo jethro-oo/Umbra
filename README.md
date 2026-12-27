@@ -1,4 +1,4 @@
-# Umbra — Moonlit Isles
+# Umbra
 
 **Move the lantern. Walk on light.**
 
