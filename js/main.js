@@ -1,5 +1,6 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const icon = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>';
 const starIcons = (n) =>
   [0, 1, 2]
@@ -273,8 +274,10 @@ function render(dt) {
     const path = game.platforms.find((s) => s.id === game.player.floor);
     soundFX(path?.kind === 'beam' || path?.kind === 'lift' ? 'lightStep' : 'foot');
   }
-  renderer.draw(game, clock, view, dt, Math.min(1, winTime * 1.65));
-  art.draw(game, view, clock, dt, !!drag, Math.min(1, winTime * 1.65));
+  // Stop decorative camera and ambient movement without changing movement or collision timing.
+  const phase = reducedMotion.matches ? 2.1 : clock;
+  renderer.draw(game, phase, view, dt, Math.min(1, winTime * 1.65));
+  art.draw(game, view, phase, dt, !!drag, Math.min(1, winTime * 1.65));
 }
 function syncHeader() {
   $('#browse').hidden = !home || settings.best[0] < 0;
@@ -303,22 +306,25 @@ function loadLevel(i, mirrored = game.mirrored) {
   $('#curtain').style.opacity = 1;
   overlay.hidden = true;
   mode = '';
-  setTimeout(() => {
-    home = false;
-    if (mirrored || i > 2) teaching = false;
-    $('#game').classList.remove('at-home');
-    game.load(i, mirrored);
-    remaining = 0;
-    pad.focus({ preventScroll: true });
-    winTime = 0;
+  setTimeout(
+    () => {
+      home = false;
+      if (mirrored || i > 2) teaching = false;
+      $('#game').classList.remove('at-home');
+      game.load(i, mirrored);
+      remaining = 0;
+      pad.focus({ preventScroll: true });
+      winTime = 0;
 
-    syncHeader();
-    renderer.setup(game, home);
-    resize();
-    $('#curtain').style.opacity = 0;
-    changing = false;
-    last = performance.now();
-  }, 245);
+      syncHeader();
+      renderer.setup(game, home);
+      resize();
+      $('#curtain').style.opacity = 0;
+      changing = false;
+      last = performance.now();
+    },
+    reducedMotion.matches ? 0 : 245
+  );
 }
 function closePanel() {
   mode = '';

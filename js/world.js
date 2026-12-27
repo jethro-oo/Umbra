@@ -274,6 +274,7 @@ class Renderer {
     return [(p.x + 1) * v.w * 0.5, (1 - p.y) * v.h * 0.5];
   }
   burst(x, y, n, color, power, z = 0) {
+    if (reducedMotion.matches) return;
     for (let i = 0; i < n; i++) {
       const b = this.pool[this.poolID++ % this.pool.length];
       b.visible = true;
@@ -292,6 +293,7 @@ class Renderer {
       a = this.cat,
       S = this.lights;
     const portrait = v.w / v.h < 1.05;
+    if (reducedMotion.matches) this.yaw = this.yawTarget;
     this.yaw += (this.yawTarget - this.yaw) * (1 - Math.exp(-dt * 6));
     const yaw = title ? 0.25 + sin(0.33 * t) * 0.093 : 0.105 + this.yaw;
     const pitch = title ? 0.246 : 0.389;
@@ -410,6 +412,7 @@ class Renderer {
       m.visible = title || !game.stars[i].found;
       if (!title) m.position.y = SEA - game.stars[i].y + 5 * cos(2.3 * t + i);
     }
+    this.motes.visible = !reducedMotion.matches;
     this.motes.material.uniforms.uTime.value = t;
     this.motes.material.uniforms.scale.value = cam.aspect > 1 ? Math.min(1.6, v.scale) : 0.6;
     for (const b of this.pool)
@@ -425,7 +428,7 @@ class Renderer {
       }
     const uniforms = this.atmos.common;
     uniforms.clock.value = t;
-    uniforms.splash.value.z = Math.min(2, uniforms.splash.value.z + dt);
+    uniforms.splash.value.z = reducedMotion.matches ? 2 : Math.min(2, uniforms.splash.value.z + dt);
     uniforms.aspect.value = cam.aspect;
     uniforms.lamp.value.copy(near.position);
     uniforms.portal.value.copy(S.exit.position);
