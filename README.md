@@ -4,7 +4,7 @@
 
 [![Play Game](assets/play.svg)](https://jethro-oo.github.io/Umbra-Moonlit-Isles/)
 
-Umbra is a single-player 3D puzzle game made with **WebGL and Three.js** for Lab 3. Guide a small shadow cat across six islands. Move the lantern to form bridges, ramps and lifts. Reach the glowing ring to finish each level.
+Umbra is a single-player 3D puzzle game made with **WebGL and Three.js**. Guide a small shadow cat across six islands. Move the lantern to form bridges, ramps and lifts. Reach the glowing ring to finish each level.
 
 [How to play](#how-to-play) · [How the game was made](#how-the-game-was-made) · [Controls](#controls) · [Levels](#levels) · [Testing](#testing)
 
