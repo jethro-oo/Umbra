@@ -103,6 +103,16 @@ function soundFX(name) {
       brush(0.082, 940, 225, 0.15);
       chirp(186, 57, 0.14, 0.106, 0, 'triangle');
       break;
+    case 'lightStep':
+      // A short glassy tap distinguishes light from a stone landing.
+      chirp(675, 385, 0.095, 0.023);
+      chirp(1530, 1430, 0.12, 0.009);
+      brush(0.048, 2350, 1460, 0.026);
+      break;
+    case 'openRing':
+      brush(0.45, 450, 3200, 0.095);
+      chirp(246, 960, 0.44, 0.038);
+      break;
     case 'foot':
       chirp(153 + Math.random() * 46, 70, 0.062, 0.042, 0, 'triangle');
       brush(0.048, 800, 530, 0.06);

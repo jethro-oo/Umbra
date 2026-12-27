@@ -57,6 +57,7 @@ function eventEffect(name, obj) {
   if (name === 'star') {
     renderer.burst(obj.x, obj.y, 22, '#fff0a1', 153);
     updateScore();
+    if (game.level.night && earned() === 3) soundFX('openRing');
   }
   if (name === 'jump' || name === 'land') renderer.burst(obj.x, obj.y, 10, '#c1e8ff', 93, obj.z);
   if (name === 'spawn') renderer.burst(obj.x, obj.y - 22, 22, '#a693fd', 125, obj.z);
@@ -269,7 +270,8 @@ function render(dt) {
     !game.finished
   ) {
     footTimer = 0.173;
-    soundFX('foot');
+    const path = game.platforms.find((s) => s.id === game.player.floor);
+    soundFX(path?.kind === 'beam' || path?.kind === 'lift' ? 'lightStep' : 'foot');
   }
   renderer.draw(game, clock, view, dt, Math.min(1, winTime * 1.65));
   art.draw(game, view, clock, dt, !!drag, Math.min(1, winTime * 1.65));
