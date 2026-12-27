@@ -1142,3 +1142,77 @@ header,
 #browse[hidden] {
   display: none;
 }
+
+/* Touch scrolling stays inside the dialog. The play area retains pointer capture. */
+#overlay {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+#panel {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  grid-auto-rows: max-content;
+}
+#panel .row {
+  gap: 6px;
+  padding-inline: 12px;
+}
+#panel .row > span:first-child {
+  text-align: left;
+}
+#panel .row .stars {
+  gap: 0.18em;
+}
+#panel .medal {
+  margin-left: 0.18em;
+}
+#panel .volume input {
+  touch-action: none;
+}
+.touch button {
+  touch-action: none;
+}
+@media (max-width: 410px) {
+  #panel .row {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  #panel .row .stars {
+    font-size: 10px;
+  }
+  #panel .row small {
+    min-width: 0;
+    font-size: 10px;
+  }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  #panel:is([data-page='paused'], [data-page='levels']) {
+    width: min(640px, 96vw);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px 20px;
+    gap: 8px;
+  }
+  #panel:is([data-page='paused'], [data-page='levels']) > :is(h1, .tools, .summary, .volume, .gold) {
+    grid-column: 1/-1;
+  }
+  #panel[data-page='paused'] .tools {
+    grid-column: auto;
+  }
+  #panel[data-page='paused'] .action {
+    font-size: 14px;
+  }
+  #panel[data-page='levels'] .row {
+    font-size: 13px;
+    min-height: 42px;
+    padding: 6px 9px;
+  }
+  #panel[data-page='levels'] .stars {
+    font-size: 10px;
+  }
+  #panel[data-page='levels'] .tools .action {
+    height: 36px;
+  }
+  #panel .x {
+    top: 8px;
+  }
+}

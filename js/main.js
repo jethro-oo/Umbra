@@ -345,6 +345,7 @@ let browsingMirror = false;
 function openPanel(type, mirrored = home ? false : game.mirrored) {
   if (changing || (!home && game.finished && type !== 'win' && type !== 'levels')) return;
   mode = type;
+  panel.dataset.page = type;
   resetInput();
   overlay.hidden = false;
   let html =
@@ -463,6 +464,7 @@ function openPanel(type, mirrored = home ? false : game.mirrored) {
       rowButton('home', 'Title screen');
   }
   panel.innerHTML = html;
+  panel.scrollTop = 0;
   const volume = panel.querySelector('#volume');
   if (volume)
     volume.oninput = () => {
