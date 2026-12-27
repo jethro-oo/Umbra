@@ -512,7 +512,8 @@ window.addEventListener('keydown', (e) => {
   const code = e.code;
   if (!e.repeat) enableSound();
   if (mode) {
-    if (code === 'Escape' && mode !== 'win') dismiss();
+    if ((code === 'Escape' && mode !== 'win') || (code === 'KeyP' && mode === 'paused' && !e.repeat))
+      dismiss();
     if (code === 'Tab') {
       const buttons = [...panel.querySelectorAll('button:enabled')];
       const i = buttons.indexOf(document.activeElement);
@@ -552,11 +553,15 @@ window.addEventListener('keydown', (e) => {
   else game.press(code);
 });
 window.addEventListener('keyup', (e) => game.keys.delete(e.code));
-window.addEventListener('blur', resetInput);
+// A short jump can finish while a window is being switched. Pause immediately.
+function pauseOnLeave() {
+  resetInput();
+  if (!home && !mode && !game.finished && !changing && game.started) openPanel('paused');
+}
+window.addEventListener('blur', pauseOnLeave);
 document.addEventListener('visibilitychange', () => {
   last = performance.now();
-  if (document.hidden && !home && !mode && !game.finished && !changing && game.time > 2)
-    openPanel('paused');
+  if (document.hidden) pauseOnLeave();
 });
 window.addEventListener('resize', resize);
 $('#world').addEventListener('webglcontextlost', (e) => {
