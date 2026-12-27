@@ -10,10 +10,6 @@ Umbra is a single-player 3D puzzle game made with WebGL for Lab 3. Guide a small
 
 ## Play
 
-[Open Umbra in your browser](https://jethro-oo.github.io/Umbra-Moonlit-Isles/) and choose **Tutorial** for a guided run through the first three levels. Choose **Play** or **Continue** to play on your own. The game needs WebGL. On a phone, turn the screen sideways.
-
-**Offline play** — Select **Code → Download ZIP** on GitHub. Extract the ZIP and open `index.html`. Keep the folders together. No server is needed.
-
 On the first island, drag the lantern left to the dotted circle. Run right and jump near the edge. Land on the stone with a purple diamond, then walk across the light bridge to reach the ring.
 
 ![First Light with the cat standing on the light bridge between the marked stone and the ring](screenshots/bridge.png)
