@@ -14,8 +14,6 @@ Umbra is a single-player 3D puzzle platformer built with **JavaScript, Three.js 
 
 Choose **Tutorial** to learn the first three levels. In **First Light**, drag the lantern left to the dotted circle, jump onto the stone with a purple diamond and cross the golden bridge to the ring.
 
-**To play offline**, extract the full game project and open `index.html` in a browser with WebGL enabled. Keep the folders together. No server is required.
-
 ## Controls
 
 | Action | Keyboard or mouse | Touchscreen |
